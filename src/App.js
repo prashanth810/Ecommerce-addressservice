@@ -7,6 +7,9 @@ import Addressroute from "./routes/Addressroutes.js";
 import startGrpcServer from "./grpc/grpcServer.js";
 import healthRouter from "./health/health.routes.js";
 import { startKeepAlive } from "./health/keepAlive.js";
+// Swagger imports
+import swaggerUi from "swagger-ui-express";
+import swaggerSpec from "./config/swagger.js";
 
 
 const PORT = Envs.PORT || 5000;
@@ -53,6 +56,9 @@ app.get("/", (req, res) => {
     });
 });
 
+// Swagger documentation
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+
 // address routes
 app.use(API_BASE, Addressroute);
 
@@ -79,6 +85,7 @@ ConnecionDB().then(() => {
     app.listen(PORT, () => {
         console.log(`address service is running at port no ${PORT} !!`);
         console.log(`address APIs available at ${API_BASE}/address/*`);
+        console.log(`Swagger Docs: http://localhost:${PORT}/api-docs`);
     })
     // gRPC server (used by the payment / order service)
     startGrpcServer();
